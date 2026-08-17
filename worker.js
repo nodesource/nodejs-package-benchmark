@@ -188,3 +188,6 @@ async function main (benchFile)  {
 }
 
 module.exports = main;
+module.exports.asNumber = asNumber;
+module.exports.findMedian = findMedian;
+module.exports.ALLOWED_BENCHMARKER = ALLOWED_BENCHMARKER;
