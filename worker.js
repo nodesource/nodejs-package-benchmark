@@ -7,6 +7,8 @@ const { Suite } = require('bench-node');
 
 const { setTimeout: delay } = require('node:timers/promises');
 
+const { ALLOWED_BENCHMARKER } = require('./benchmarkers');
+
 const runner = {
   autocannon: async (opts, aggregated) => {
     if (!aggregated.sortKey) {
@@ -119,8 +121,6 @@ const parser = {
   }
 }
 
-const ALLOWED_BENCHMARKER = ['autocannon', 'tinybench', 'bench-node'];
-
 function asNumber (stat) {
   const result = Object.create(null)
   for (const k of Object.keys(stat)) {
@@ -147,7 +147,7 @@ function findMedian(aggregated) {
   const sortKey = aggregated.sortKey
   for (const k of Object.keys(aggregated)) {
     if (aggregated[k] === sortKey) continue
-    aggregated[k].sort((a, b) => a[sortKey] > b[sortKey])
+    aggregated[k].sort((a, b) => a[sortKey] - b[sortKey])
     const middleIndex = Math.floor(aggregated[k].length / 2);
     results.push({
       name: k,
@@ -188,3 +188,5 @@ async function main (benchFile)  {
 }
 
 module.exports = main;
+module.exports.asNumber = asNumber;
+module.exports.findMedian = findMedian;
