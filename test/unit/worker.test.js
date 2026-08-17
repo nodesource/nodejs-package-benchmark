@@ -3,7 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { asNumber, findMedian, ALLOWED_BENCHMARKER } = require('../../worker');
+const { asNumber, findMedian } = require('../../worker');
+const { ALLOWED_BENCHMARKER } = require('../../benchmarkers');
 
 test('ALLOWED_BENCHMARKER lists the three supported runners', () => {
   assert.deepEqual(ALLOWED_BENCHMARKER, ['autocannon', 'tinybench', 'bench-node']);
@@ -64,19 +65,36 @@ test('findMedian picks the lower-middle element for even-length arrays', () => {
   assert.strictEqual(results[0].opsSec, 30);
 });
 
-test('findMedian sorts the array ascending by sortKey before picking', () => {
+test('findMedian sorts ascending by sortKey before picking (odd, distinguishing input)', () => {
+  // Input order is deliberately non-monotonic. A correct numeric
+  // comparator yields sorted [1..9] with index floor(9/2)=4 → 5.
+  // The previous boolean comparator (a>b coerced to 0/1) cannot
+  // sort and leaves index 4 at the original value 1, so this test
+  // only passes when the sort actually works.
   const aggregated = {
     sortKey: 'opsSec',
     lib: [
-      { opsSec: 90 },
-      { opsSec: 10 },
-      { opsSec: 50 },
-      { opsSec: 20 },
-      { opsSec: 70 },
+      { opsSec: 9 }, { opsSec: 7 }, { opsSec: 5 }, { opsSec: 3 }, { opsSec: 1 },
+      { opsSec: 8 }, { opsSec: 6 }, { opsSec: 4 }, { opsSec: 2 },
     ],
   };
   const results = findMedian(aggregated);
-  assert.strictEqual(results[0].opsSec, 50);
+  assert.strictEqual(results.length, 1);
+  assert.strictEqual(results[0].opsSec, 5);
+});
+
+test('findMedian sorts ascending by sortKey before picking (even, descending input)', () => {
+  // Descending input: only a working sort can re-order it ascending.
+  // Sorted: [10,20,30,40], floor(4/2)=2 → index 2 → 30.
+  // The broken boolean comparator would leave the array descending
+  // and pick index 2 = 20, failing this assertion.
+  const aggregated = {
+    sortKey: 'opsSec',
+    lib: [{ opsSec: 40 }, { opsSec: 30 }, { opsSec: 20 }, { opsSec: 10 }],
+  };
+  const results = findMedian(aggregated);
+  assert.strictEqual(results.length, 1);
+  assert.strictEqual(results[0].opsSec, 30);
 });
 
 test('findMedian skips the sortKey marker entry and handles multiple keys', () => {

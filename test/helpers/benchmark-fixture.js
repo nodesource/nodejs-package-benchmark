@@ -2,7 +2,7 @@
 
 const { ok, strictEqual, Array: assertArray } = require('node:assert');
 
-const ALLOWED_BENCHMARKER = require('../../worker').ALLOWED_BENCHMARKER;
+const { ALLOWED_BENCHMARKER } = require('../../benchmarkers');
 const ALLOWED_TYPES = ['operation', 'http'];
 const ALLOWED_HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
 
